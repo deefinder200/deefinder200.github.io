@@ -1,0 +1,12 @@
+---
+layout: default
+---
+<article class="post wide">
+  <header class="post-head">
+    {% include tags.html post=page links=true %}
+    <h1>{{ page.title }}</h1>
+    <p class="when"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time></p>
+  </header>
+  <div class="screen"><img src="{{ page.image | relative_url }}" alt=""><a class="button" href="{{ page.app }}">Open the app</a></div>
+  <div class="prose">{{ content }}</div>
+</article>

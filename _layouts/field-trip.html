@@ -1,0 +1,21 @@
+---
+layout: default
+---
+{% assign rows = site.data.walks[page.map.walk] %}
+<article class="trip">
+  <div class="trip-map" {% include map-data.html post=page %}></div>
+  <div class="trip-text">
+    {% include tags.html post=page links=true %}
+    <h1>{{ page.title }}</h1>
+    <p class="when">{{ page.where }}</p>
+    <div class="prose">{{ content }}</div>
+    <ol>
+      {% for stop in page.stops %}{% assign id = stop.id | append: "" %}{% assign row = rows | where: "id", id | first %}<li data-id="{{ stop.id }}">
+        <img src="{{ stop.photo | relative_url }}" alt="{{ stop.name | escape }}" loading="lazy">
+        <h2><span>{{ forloop.index }}</span>{{ stop.name }}</h2>
+        <p>{% if row %}Found at {{ row.time_observed_at | date_to_xmlschema | date: "%-I:%M %P" | replace: "am", "a.m." | replace: "pm", "p.m." }} {% endif %}{{ stop.text }}</p>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+</article>

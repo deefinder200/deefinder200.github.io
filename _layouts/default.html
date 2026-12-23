@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip | escape }}">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+</head>
+<body class="{% if page.url == '/' %}is-home{% else %}is-post{% endif %}">
+  <header class="top">
+    <a class="brand" href="{{ '/' | relative_url }}">Home</a>
+    <nav>
+      <a href="{{ '/#posts' | relative_url }}">Posts</a>
+      <a href="{{ '/#apps' | relative_url }}">Apps</a>
+      <a href="{{ site.inaturalist }}">iNaturalist</a>
+    </nav>
+  </header>
+  <main>{{ content }}</main>
+  <footer class="foot">Photos by <a href="{{ site.inaturalist }}">deefinder200 on iNaturalist</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>. Satellite imagery: USGS The National Map, and EOxCloudless by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2025).</footer>
+  <script src="{{ '/assets/js/site.js' | relative_url }}"></script>
+</body>
+</html>

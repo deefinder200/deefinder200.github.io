@@ -1,0 +1,13 @@
+---
+layout: default
+---
+<article class="shot">
+  <header><img src="{{ page.image | relative_url }}" alt="{{ page.alt | escape }}"><div>{% include tags.html post=page links=true %}<h1>{{ page.title }}</h1></div></header>
+  <div class="shot-body">
+    <div class="prose">{{ content }}</div>
+    <aside>
+      {% if page.map %}<div class="card-map" data-plain {% include map-data.html post=page %}></div>{% endif %}
+      <p><strong>{{ page.caption }}</strong><br>{% if page.map.name %}{{ page.map.name }}<br>{% endif %}{{ page.date | date: "%B %-d, %Y" }}{% if page.sighting %}<br><a href="{{ page.sighting }}">See it on iNaturalist</a>{% endif %}</p>
+    </aside>
+  </div>
+</article>
