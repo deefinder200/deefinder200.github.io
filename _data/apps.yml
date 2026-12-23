@@ -1,6 +1,6 @@
 # One entry per web app. The first one gets the biggest card.
 - name: Chickadee Map
   url: https://deefinder200.github.io/poecile-map/map.html
-  image: /assets/img/app-map.jpg
+  image: /assets/img/chickadee-map.jpg
   about: Review the latest iNaturalist observations of Chickadees in North America. It also includes a simple visualization of the contact zone between Black-capped Chickadees and Carolina Chickadees.
   button: Open the App

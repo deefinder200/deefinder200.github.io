@@ -3,8 +3,8 @@ layout: app
 title: Meet the Chickadee Map
 date: 2026-11-30
 tags: [Apps, Chickadees]
-excerpt: A simple visualization of the contact zone between Black-capped Chickadees and Carolina Chickadees.
-image: /assets/img/app-map.jpg
+excerpt: Review the latest iNaturalist observations of Chickadees in North America.
+image: /assets/img/chickadee-map.jpg
 app: https://deefinder200.github.io/poecile-map/map.html
 map:
   outline: /assets/posts/2026-11-30-chickadee-map/zone.geojson
@@ -20,6 +20,6 @@ Review the latest iNaturalist observations of Chickadees in North America. It al
 
 ## How to use it
 
-Click below to see the map and try it out! There are instructions on the right side for more information.
+Click below to see the Chickadee Map and try it out! There are instructions on the right side for more information.
 
 <a class="button" href="https://deefinder200.github.io/poecile-map/map.html" target="_blank">Open the App</a>

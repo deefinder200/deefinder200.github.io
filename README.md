@@ -17,22 +17,7 @@ GitHub builds the site for you. There is nothing to install.
 	a. This will usually serve at: http://127.0.0.1:4000/
 	b. Any changes to the files will be automatically updated.
 
-## Moving directly on GitHub
-
-1. Unzip the file.
-2. Open the `deefinder200.github.io` repository on GitHub and choose **Add file > Upload files**.
-3. Drag in everything from the unzipped folder, including the folders that start with an underscore, and commit.
-4. After a minute or two, open https://deefinder200.github.io. If nothing shows, check that **Settings > Pages** is set to deploy from the `main` branch, folder `/ (root)`.
-
-Your README and LICENSE stay as they are.
-
-## Replace the samples
-
-Only the Boreal Chickadee post is finished. The other seven have `sample: true` at the top and placeholder text. To make one yours, write over the text and delete the `sample: true` line. To remove one, delete its file in `_posts`.
-
-**Look at the field trip before you publish it.** It shows exactly where 73 of your finds from December 20 were.
-
-## Write a post
+## Writing a post
 
 Add a file to `_posts` named with the date and a short title, such as `2027-01-15-snowy-owl.md`. Start it with this, then write below the second line of dashes in Markdown:
 

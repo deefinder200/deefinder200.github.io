@@ -3,7 +3,7 @@ layout: default
 ---
 {% assign newest = site.posts | slice: 0, 6 %}
 <section class="stage">
-  <div class="scene" data-scene="places" data-places='[{% assign first = true %}{% for post in site.posts %}{% if post.map.lat %}{% unless first %}, {% endunless %}{"name": {{ post.map.name | jsonify | escape }}, "lat": {{ post.map.lat }}, "lng": {{ post.map.lng }}, "tag": "{{ post.tags.first | slugify }}"}{% assign first = false %}{% endif %}{% endfor %}]'></div>
+  <div class="scene" data-scene="plain"></div>
   {% for post in newest %}{% if post.map or post.chart %}<div class="scene" data-scene="{{ forloop.index0 }}" {% include map-data.html post=post %}>{% if post.chart %}<div class="scene-chart"><p>{{ post.chart.title }}</p>{% include chart.html chart=post.chart %}</div>{% endif %}</div>{% endif %}{% endfor %}
   <div class="stage-text">
     {% for post in newest %}<div class="cap"{% unless forloop.first %} hidden{% endunless %}>{% include tags.html post=post %}<h1>{{ post.title }}</h1><a class="button" href="{{ post.url | relative_url }}">{{ post.button | default: "Read the post" }}</a></div>

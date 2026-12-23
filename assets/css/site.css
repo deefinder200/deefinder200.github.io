@@ -50,8 +50,6 @@ a { color: inherit; }
 .shade { fill: var(--sea); }
 .lab { fill: #fff; paint-order: stroke; stroke: rgba(8, 20, 45, 0.85); stroke-width: 5px; stroke-linejoin: round; }
 .lab.big { font-size: 24px; }
-.pin circle { fill: var(--sun); stroke: #fff; stroke-width: 3; }
-.pin .ic { color: var(--ink); }
 .route { fill: none; stroke: var(--sun); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; }
 .route.faint { stroke: rgba(255, 255, 255, 0.6); stroke-width: 2.5; stroke-dasharray: 2 6; }
 .trip-map .route { transition: stroke-dashoffset 0.7s ease-out; }
@@ -80,7 +78,6 @@ a { color: inherit; }
 .scene .chart i { background: var(--sun); }
 
 /* The front page's map comes alive */
-.scene.on .pin > g { animation: pop 0.5s calc(var(--i) * 0.13s + 0.3s) cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .scene.on .route { animation: trace 4.2s 0.8s linear both; }
 .scene.on .find { animation: show 0.2s calc(var(--t) * 4.2s + 0.8s) both; }
 .scene.on .stop { animation: show 0.4s calc(var(--t) * 4.2s + 0.9s) both; }

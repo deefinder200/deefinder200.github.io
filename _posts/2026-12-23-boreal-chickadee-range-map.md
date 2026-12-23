@@ -8,9 +8,6 @@ tags: [Range Map, Chickadees]
 button: See how we drew it
 map:
   outline: /assets/posts/2026-12-23-boreal-chickadee-range-map/outline.geojson
-  name: Sax-Zim Bog
-  lat: 47.15
-  lng: -92.72
 ---
 
 <style>
@@ -30,7 +27,7 @@ The Boreal Chickadee is a small bird of the northern spruce forests, hardy enoug
 
 As an experiment with Claude, I drew a range outline for the Boreal Chickadee. It began as a curve around public iNaturalist sightings, and we (Claude and I) then corrected it by hand using a map of forests. The result holds 98% of North America's boreal forest, and 97% of the sightings we kept aside to test it.
 
-The outline is for a [web app](https://deefinder200.github.io/poecile-map/map.html) that helps people review chickadee observations on iNaturalist. We wanted the map to show where each species is expected. The outline is still a draft and isn't in the app yet. The main published range maps, from the IUCN Red List and eBird, need written permission before an app can store or redraw them. iNaturalist has public range maps too, but loading them on every visit would put extra strain on its servers.
+The outline is for the [Chickadee Map](https://deefinder200.github.io/poecile-map/map.html), a web app that helps people review chickadee observations on iNaturalist. We wanted it to show where each species is expected. The outline is still a draft and isn't in the app yet. The main published range maps, from the IUCN Red List and eBird, need written permission before an app can store or redraw them. iNaturalist has public range maps too, but loading them on every visit would put extra strain on its servers.
 
 So we tried our hand at drawing one ourselves, with the Boreal Chickadee as the first test.
 

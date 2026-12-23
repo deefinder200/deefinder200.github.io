@@ -5,7 +5,6 @@ const TILES = {
   // The whole world, for non-commercial use
   eox: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/${z}/${y}/${x}.jpg`,
 };
-const ICONS = Object.fromEntries([...document.querySelectorAll(".chips button")].map((b) => [b.dataset.tag, b.querySelector("svg")?.innerHTML]));
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const narrow = matchMedia("(max-width: 1000px)");
 const read = (el, name) => (el.dataset[name] && el.dataset[name] !== "null" ? JSON.parse(el.dataset[name]) : null);
@@ -35,7 +34,7 @@ function layTiles(el, scale, left, top, width, height, server) {
   return Promise.all(waiting);
 }
 
-// Push photos or pins apart until none overlap
+// Push photos apart until none overlap
 function spread(items, gap, avoid = []) {
   for (let round = 0; round < 120; round++) {
     for (const a of items) {
@@ -54,7 +53,7 @@ function spread(items, gap, avoid = []) {
 // Draw one map. Its kind decides where in the picture the places should go.
 async function drawMap(el) {
   const kind = el.classList.contains("scene") ? "scene" : el.classList.contains("trip-map") ? "trip" : "card";
-  const map = read(el, "map") || {}, walk = read(el, "walk") || [], stops = read(el, "stops") || [], found = read(el, "places"), pins = found?.length ? found : null;
+  const map = read(el, "map") || {}, walk = read(el, "walk") || [], stops = read(el, "stops") || [];
   const { offsetWidth: width, offsetHeight: height } = el, big = kind === "scene" && !narrow.matches, small = width < 600;
   if (!width) return;
   const shape = map.outline ? await (await fetch(map.outline)).json() : null;
@@ -64,7 +63,7 @@ async function drawMap(el) {
     if (g.type === "MultiPoint") dots.push(...g.coordinates.map(([lng, lat]) => world(lat, lng)));
   }
   const photo = kind === "scene" && !rings.length && !walk.length && map.lat && el.dataset.photo;
-  const placed = pins ? pins.map((p) => world(p.lat, p.lng)) : rings.length ? rings.flat() : walk.length ? walk.map((w) => world(w[1], w[2])) : map.lat ? [world(map.lat, map.lng)] : [world(45, -91)];
+  const placed = rings.length ? rings.flat() : walk.length ? walk.map((w) => world(w[1], w[2])) : map.lat ? [world(map.lat, map.lng)] : [world(45, -91)];
 
   // The part of the picture that the places should fill: left, top, right, bottom
   let frame = [0.1, 0.12, 0.9, 0.88];
@@ -72,7 +71,6 @@ async function drawMap(el) {
   if (kind === "scene") {
     const floor = big ? 1 - 170 / height : 0.8;
     if (photo) frame = big ? [0.47, floor - 0.12, 0.53, floor - 0.12] : [0.18, 0.64, 0.18, 0.64];
-    else if (pins) frame = big ? [0.54, 0.17, 0.74, floor - 0.06] : [0.3, 0.17, 0.72, 0.72];
     else if (walk.length) frame = big ? [0.54, 0.15, 0.79, floor - 0.1] : [0.26, 0.17, 0.76, 0.66];
     else if (dots.length) frame = big ? [0.01, 0.09, 0.92, floor] : [-0.35, 0.12, 1.02, 0.78];
     else if (rings.length) frame = big ? [0.17, 0.32, 0.84, floor] : [-0.1, 0.26, 1.1, 0.76];
@@ -90,7 +88,7 @@ async function drawMap(el) {
   el.zoom = Math.log2(scale);
 
   let art = "";
-  const id = "m" + [...document.querySelectorAll("[data-map], [data-places]")].indexOf(el);
+  const id = "m" + [...document.querySelectorAll("[data-map]")].indexOf(el);
   const round = (n, x, y, r, src) => `<clipPath id="${id}-${n}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><image href="${src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-${n})"/><circle class="ring" cx="${x}" cy="${y}" r="${r}"/>`;
   if (el.querySelector(".scene-chart")) art += `<rect class="shade" width="100%" height="100%" opacity=".66"/>`;
   if (photo || walk.length) art += `<rect class="shade" width="100%" height="100%" opacity=".18"/>`;
@@ -139,18 +137,6 @@ async function drawMap(el) {
   }
   if (kind === "card" && map.lat && !rings.length && !walk.length) { const [x, y] = at(placed[0]); art += `<circle class="spot" cx="${x}" cy="${y}" r="9"/>`; }
 
-  // A pin for every post that has a place
-  if (pins && !el.querySelector(".scene-chart")) {
-    const r = small ? 14 : 20, marks = pins.map((p, i) => ({ ...p, at: at(placed[i]).map((v, k) => v + i * [Math.cos(i * 2.4), Math.sin(i * 2.4)][k]) }));
-    spread(marks, r * 2.1);
-    const groups = Object.values(marks.reduce((all, m) => ((all[m.name] ??= []).push(m), all), {}));
-    art += marks.map((m, i) => `<g class="pin" style="--i:${i}" transform="translate(${m.at})"><g><circle r="${r}"/><svg class="ic" x="${-r * 0.6}" y="${-r * 0.6}" width="${r * 1.2}" height="${r * 1.2}" viewBox="0 0 24 24">${ICONS[m.tag] || '<circle cx="12" cy="12" r="4" fill="currentColor"/>'}</svg></g></g>`).join("");
-    const spots = groups.map((g) => ({ name: g[0].name, right: Math.max(...g.map((m) => m.at[0])), left: Math.min(...g.map((m) => m.at[0])), y: g.reduce((sum, m) => sum + m.at[1], 0) / g.length }));
-    art += spots.map((s) => {
-      const crowded = spots.some((o) => o !== s && o.right > s.right && o.left - s.right < 160 && Math.abs(o.y - s.y) < 60);
-      return `<text class="lab" ${small ? 'font-size="13"' : ""} x="${crowded ? s.left - r - 10 : s.right + r + 10}" y="${s.y + 6}" text-anchor="${crowded ? "end" : "start"}">${clean(s.name || "")}</text>`;
-    }).join("");
-  }
   el.insertAdjacentHTML(el.querySelector(".scene-chart") ? "afterbegin" : "beforeend", `<svg class="over" viewBox="0 0 ${width} ${height}" aria-hidden="true">${art}</svg>`);
   if (el.querySelector(".scene-chart")) el.prepend(el.querySelector(".tiles"));
   el.classList.toggle("dotted", dots.length > 0);
@@ -177,7 +163,7 @@ addEventListener("resize", () => {
 const stage = document.querySelector(".stage");
 if (stage) {
   const caps = [...stage.querySelectorAll(".cap")], tabs = [...stage.querySelectorAll(".strip button")];
-  const scenes = new Map([...stage.querySelectorAll(".scene")].map((s) => [s.dataset.scene, s])), places = scenes.get("places");
+  const scenes = new Map([...stage.querySelectorAll(".scene")].map((s) => [s.dataset.scene, s])), plain = scenes.get("plain");
   let current = null, turn = 0;
   const fly = async (next) => {
     const mine = ++turn;
@@ -200,13 +186,11 @@ if (stage) {
     caps.forEach((c, k) => (c.hidden = k !== i));
     tabs.forEach((t, k) => t.setAttribute("aria-pressed", k === i));
     if (narrow.matches) tabs[i].parentElement.scrollTo({ left: tabs[i].offsetLeft - 18, behavior: still ? "auto" : "smooth" });
-    return fly(scenes.get(String(i)) || places);
+    return fly(scenes.get(String(i)) || plain);
   };
-  let opening;
-  tabs.forEach((t, i) => t.addEventListener("click", () => { clearTimeout(opening); show(i); }));
-  // Open on every place in the blog, then dive to the newest post
-  if (still) show(0);
-  else fly(places).then(() => { if (scenes.get("0")) need(scenes.get("0")); opening = setTimeout(() => show(0), 1700); });
+  tabs.forEach((t, i) => t.addEventListener("click", () => show(i)));
+  // Open on the newest post
+  show(0);
 
   // The buttons under Posts are the tags
   const entries = [...document.querySelectorAll(".entry")], chips = [...document.querySelectorAll(".chips button")];
