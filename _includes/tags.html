@@ -1,0 +1,2 @@
+{% comment %} The tags of include.post. With links=true, each one leads to the posts that share it. {% endcomment %}
+<span class="kind">{% for tag in include.post.tags %}{% if include.links %}<a href="{{ '/' | relative_url }}?tag={{ tag | slugify }}#posts">{% else %}<span>{% endif %}{% include icon.html tag=tag %}{{ tag }}{% if include.links %}</a>{% else %}</span>{% endif %}{% endfor %}{% if include.post.sample %}<small>Sample</small>{% endif %}</span>

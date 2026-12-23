@@ -1,0 +1,43 @@
+---
+layout: field-trip
+title: 73 finds on a December morning
+date: 2026-12-21
+tags: [Field Trip]
+excerpt: A walk drawn from one morning of iNatting.
+button: Walk the route
+where: Parrish Oak Savanna, Wisconsin, December 20, 2026
+map:
+  walk: december-morning
+  name: Parrish Oak Savanna
+  lat: 43.05
+  lng: -89.81
+stops:
+  - id: 421082721
+    name: Smooth sumac
+    photo: /assets/posts/2026-12-21-december-morning/sumac.jpg
+    text:
+  - id: 421083817
+    name: Pixie cup lichens
+    photo: /assets/posts/2026-12-21-december-morning/lichen.jpg
+    text:
+  - id: 421087569
+    name: Rose hip
+    photo: /assets/posts/2026-12-21-december-morning/rose.jpg
+    text:
+  - id: 421094224
+    name: Raccoon tracks
+    photo: /assets/posts/2026-12-21-december-morning/tracks.jpg
+    text:
+  - id: 421091818
+    name: Chicken of the woods
+    photo: /assets/posts/2026-12-21-december-morning/fungus.jpg
+    text:
+  - id: 421095318
+    name: Compass plant
+    photo: /assets/posts/2026-12-21-december-morning/compass.jpg
+    text:
+---
+
+In a quest to find new places to iNat, I came across observations of Prickly Pear Cacti on iNaturalist. I didn't even know Wisconsin had Cacti so I set out to find them at the [Parris Oak Savanna](https://dnr.wisconsin.gov/topic/statenaturalareas/ParrishOakSavanna) in Blue Mounds. It's a small state natural area managed by [The Prairie Enthusiasts](https://theprairieenthusiasts.org/).
+
+I found a large patch of them on the south facing bluff where there are probably drought-like conditions.

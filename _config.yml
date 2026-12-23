@@ -1,0 +1,15 @@
+# The title shows in the browser tab
+title: It's Deefinder200!
+description: Chickadees, nature, and apps
+url: https://deefinder200.github.io
+baseurl: ""
+
+inaturalist: https://www.inaturalist.org/people/deefinder200
+
+permalink: /:year/:month/:title/
+timezone: America/Chicago
+exclude: [HOW-TO-POST.md, README.md, LICENSE]
+
+# Keep Markdown files that are only for downloading, such as instructions, from becoming pages
+optional_front_matter:
+  enabled: false
