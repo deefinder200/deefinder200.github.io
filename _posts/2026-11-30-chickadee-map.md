@@ -16,7 +16,7 @@ map:
 
 ## What it does
 
-A simple visualization of the contact zone between Black-capped Chickadees and Carolina Chickadees. It also plots the locations of the latest iNaturalist observations for Poecile (Chickadees) in North America that Need ID for an account.
+Review the latest iNaturalist observations of Chickadees in North America. It also includes a simple visualization of the contact zone between Black-capped Chickadees and Carolina Chickadees.
 
 ## How to use it
 

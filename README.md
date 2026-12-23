@@ -56,7 +56,7 @@ image: /assets/posts/2027-01-15-snowy-owl/owl.jpg
 
 **Every tag becomes a button under Posts.** Write a new tag in any post and its button appears by itself. A post can have several. Spell a tag the same way each time, capital letters included, or you get two buttons.
 
-These six have their own icon: `Field Trip`, `Range Map`, `Photo Find`, `By the Numbers`, `New App`, `Quick Note`. Put one of them first in the list, because the first tag is the one shown on the big map.
+These seven have their own icon: `Field Trip`, `Range Map`, `Photo Find`, `By the Numbers`, `Apps`, `Chickadees`, `Quick Note`. Put one of them first in the list, because the first tag is the one shown on the big map.
 
 ## Show a place on the map
 

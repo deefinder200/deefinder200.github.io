@@ -35,6 +35,6 @@ layout: default
   <h2>Apps</h2>
   {% for app in site.data.apps %}<article class="app">
     <img src="{{ app.image | relative_url }}" alt="">
-    <div><h3>{{ app.name }}</h3><p>{{ app.about }}</p>{% if app.url %}<a class="button" href="{{ app.url }}">{{ app.button | default: "Open" }}</a>{% endif %}</div>
+    <div><h3 class="text-center">{{ app.name }}</h3><p>{{ app.about }}</p>{% if app.url %}<div class="text-center"><a class="button" href="{{ app.url }}" target="_blank">{{ app.button | default: "Open" }}</a></div>{% endif %}</div>
   </article>{% endfor %}
 </section>

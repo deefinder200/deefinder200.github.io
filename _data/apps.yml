@@ -1,6 +1,6 @@
 # One entry per web app. The first one gets the biggest card.
-- name: Chickadee Contact Zone
+- name: Chickadee Map
   url: https://deefinder200.github.io/poecile-map/map.html
   image: /assets/img/app-map.jpg
-  about: Review iNaturalist chickadees near the line where Black-capped and Carolina Chickadees meet.
+  about: Review the latest iNaturalist observations of Chickadees in North America. It also includes a simple visualization of the contact zone between Black-capped Chickadees and Carolina Chickadees.
   button: Open the App
