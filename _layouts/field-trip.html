@@ -9,10 +9,12 @@ layout: default
     <p class="when">{{ page.where }}</p>
     <div class="prose">{{ content }}</div>
   </div>
-  <div class="trip-map{% unless page.map.painting %} print{% endunless %}">
-    <div {% include map-data.html post=page %}>{% if page.map.painting %}<img src="{{ page.map.painting | relative_url }}" alt="">{% endif %}</div>
+  <div class="trip-side">
+    <div class="trip-map{% unless page.map.painting %} print{% endunless %}">
+      <div {% include map-data.html post=page %}>{% if page.map.painting %}<img src="{{ page.map.painting | relative_url }}" alt="">{% endif %}</div>
+    </div>
+    <img class="bird" src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="">
   </div>
-  <img class="bird" src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="">
   <ol>
     {% for stop in page.stops %}{% assign id = stop.id | append: "" %}{% assign row = rows | where: "id", id | first %}<li data-id="{{ stop.id }}">
       <div class="print"><img src="{{ stop.photo | relative_url }}" alt="{{ stop.name | escape }}" loading="lazy"></div>

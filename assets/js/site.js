@@ -50,6 +50,30 @@ function spread(items, gap, avoid = []) {
   }
 }
 
+// Turn the finds of a walk into one soft line. Finds close together share a bend, so the line doesn't jump between them.
+function soften(path, near) {
+  const bends = [], line = [path[0]], steps = 10;
+  const bend = path.map((p) => {
+    const last = bends.at(-1);
+    if (!last || distance(p, last.at) > near) bends.push({ at: p, count: 1 });
+    else last.at = last.at.map((v, k) => v + (p[k] - v) / ++last.count);
+    return bends.length - 1;
+  });
+  const lean = (i) => {
+    const a = bends[Math.max(i - 1, 0)].at, b = bends[Math.min(i + 1, bends.length - 1)].at, far = distance(a, b) || 1;
+    return [(b[0] - a[0]) / far, (b[1] - a[1]) / far];
+  };
+  line[0] = bends[0].at;
+  for (let i = 0; i < bends.length - 1; i++) {
+    const a = bends[i].at, b = bends[i + 1].at, pull = distance(a, b) / 3, u = lean(i), v = lean(i + 1);
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps, r = 1 - t;
+      line.push([0, 1].map((k) => +(r ** 3 * a[k] + 3 * r * r * t * (a[k] + u[k] * pull) + 3 * r * t * t * (b[k] - v[k] * pull) + t ** 3 * b[k]).toFixed(1)));
+    }
+  }
+  return { line, spot: bend.map((n) => n * steps) };
+}
+
 // Draw one map. A field trip gets the red pencil route and its stops, any other map is a small satellite picture.
 async function drawMap(el) {
   const trip = !!el.closest(".trip-map"), painting = trip && el.querySelector("img");
@@ -99,14 +123,17 @@ async function drawMap(el) {
 
   // A walk: the route in the order of the finds, with numbers at the stops
   if (walk.length) {
-    const path = walk.map((w) => at(world(w[1], w[2]))), so = [0];
-    path.slice(1).forEach((p, i) => so.push(so[i] + distance(p, path[i])));
-    const share = so.map((s) => +(s / (so.at(-1) || 1)).toFixed(4)), line = path.map((p) => p.join(",")).join(" ");
+    const path = walk.map((w) => at(world(w[1], w[2]))), soft = soften(path, Math.max(x1 - x0, y1 - y0) * scale * 0.06), so = [0];
+    soft.line.slice(1).forEach((p, i) => so.push(so[i] + distance(p, soft.line[i])));
+    const share = soft.spot.map((i) => +(so[i] / (so.at(-1) || 1)).toFixed(4)), line = soft.line.map((p) => p.join(",")).join(" ");
     el.share = {};
     // The route is red pencil behind a mask, so that it can grow
     const id = "walked" + [...document.querySelectorAll("[data-map]")].indexOf(el), c = small ? 2.5 : 4;
-    const marks = `${painting ? "" : `<polyline class="edge" points="${line}"/>`}<polyline points="${line}"/><path d="${path.map(([x, y]) => `M${x - c} ${y - c}l${2 * c} ${2 * c}m0-${2 * c}l-${2 * c} ${2 * c}`).join("")}"/>`;
-    art += `<mask id="${id}" maskUnits="userSpaceOnUse" width="${width}" height="${height}"><polyline class="route" pathLength="1" points="${line}"/></mask>${trip ? `<g class="pencil faint">${marks}</g>` : ""}<g class="pencil${small ? " fine" : ""}" mask="url(#${id})">${marks}</g>`;
+    const lines = `${painting ? "" : `<polyline class="edge" points="${line}"/>`}<polyline points="${line}"/>`;
+    const finds = `<path d="${path.map(([x, y]) => `M${x - c} ${y - c}l${2 * c} ${2 * c}m0-${2 * c}l-${2 * c} ${2 * c}`).join("")}"/>`;
+    // A wider mask for the finds, because the soft line passes beside some of them
+    const mask = (name, marks) => `<mask id="${id + name}" maskUnits="userSpaceOnUse" width="${width}" height="${height}"><polyline class="route ${name}" pathLength="1" points="${line}"/></mask><g class="pencil${small ? " fine" : ""}" mask="url(#${id + name})">${marks}</g>`;
+    art += (trip ? `<g class="pencil faint">${lines + finds}</g>` : "") + mask("line", lines) + mask("finds", finds);
     if (trip) {
       const r = small ? 14 : 21, middle = [0, 1].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
       const chosen = stops.map(([id]) => walk.findIndex((w) => w[0] === id)).filter((i) => i >= 0).map((i) => {
@@ -163,19 +190,16 @@ if (chips.length) {
   if (chips.some((c) => c.dataset.tag === asked)) filter(asked);
 }
 
-// A field trip: the route grows from stop to stop as you scroll
+// A field trip: the map stays in view, and the route grows as you scroll. It reaches a stop when that photo comes up.
 const trip = document.querySelector(".trip-map [data-map]"), list = [...document.querySelectorAll(".trip li")];
 function follow() {
-  const route = trip?.querySelector(".route");
-  if (!route) return;
-  // On phones the map stays in view, so the route keeps up with the photos. On larger screens
-  // it is finished by the time the map has scrolled away.
-  const bottom = trip.getBoundingClientRect().bottom + scrollY - innerHeight * 0.35, end = document.documentElement.scrollHeight - innerHeight;
-  const reached = still || scrollY > end - 2 ? list.length + 1 : phone.matches
-    ? list.filter((s) => s.getBoundingClientRect().top < innerHeight * 0.65).length
-    : 1 + Math.floor((scrollY / Math.max(Math.min(bottom, end - 1), 1)) * list.length);
-  const now = list[reached - 1]?.dataset.id;
-  route.style.strokeDashoffset = 1 - (reached > list.length ? 1 : trip.share[now] ?? 0);
+  if (!trip?.share) return;
+  const end = Math.max(document.documentElement.scrollHeight - innerHeight, 1), y = still ? end : Math.min(scrollY, end);
+  const marks = [[0, 0], ...list.map((s) => [s.getBoundingClientRect().top + scrollY - innerHeight * 0.6, trip.share[s.dataset.id] ?? 0]), [end, 1]];
+  const next = y > end - 1 ? -1 : marks.findIndex(([when]) => when > y), [from, a] = marks.at(next - 1), [to, b] = marks.at(next);
+  const left = 1 - (next < 0 ? 1 : a + ((b - a) * (y - from)) / (to - from));
+  trip.querySelectorAll(".route").forEach((route) => (route.style.strokeDashoffset = left));
+  const now = (still ? null : next < 0 ? list.at(-1) : list[next - 2])?.dataset.id;
   trip.querySelectorAll(".num").forEach((n) => n.classList.toggle("now", n.dataset.id === now));
 }
 if (trip) {
