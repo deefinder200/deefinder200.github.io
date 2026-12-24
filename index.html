@@ -1,18 +1,16 @@
 ---
 layout: default
 ---
-{% assign newest = site.posts | slice: 0, 6 %}
-<section class="stage">
-  <div class="scene" data-scene="plain"></div>
-  {% for post in newest %}{% if post.map or post.chart %}<div class="scene" data-scene="{{ forloop.index0 }}" {% include map-data.html post=post %}>{% if post.chart %}<div class="scene-chart"><p>{{ post.chart.title }}</p>{% include chart.html chart=post.chart %}</div>{% endif %}</div>{% endif %}{% endfor %}
-  <div class="stage-text">
-    {% for post in newest %}<div class="cap"{% unless forloop.first %} hidden{% endunless %}>{% include tags.html post=post %}<h1>{{ post.title }}</h1><a class="button" href="{{ post.url | relative_url }}">{{ post.button | default: "Read the post" }}</a></div>
-    {% endfor %}
+{% assign newest = site.posts.first %}
+<section class="newest">
+  <div class="newest-text">
+    {% include tags.html post=newest %}
+    <h1>{{ newest.title }}</h1>
+    <a class="button" href="{{ newest.url | relative_url }}">{{ newest.button | default: "Read the post" }}</a>
   </div>
-  <div class="strip" role="group" aria-label="Newest posts">
-    {% for post in newest %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"><span>{% include icon.html tag=post.tags.first %}{{ post.tags.first }}</span><strong>{{ post.title }}</strong></button>
-    {% endfor %}
-  </div>
+  {% if newest.painting %}{% include {{ newest.painting }} %}{% else %}
+  {% if newest.image or newest.chart or newest.map %}<div class="print">{% include picture.html post=newest %}</div>{% endif %}
+  <figure class="bird"><img src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="Pencil sketch of a Black-capped Chickadee"></figure>{% endif %}
 </section>
 
 <section class="log" id="posts">
@@ -24,8 +22,8 @@ layout: default
   </div>
   <div class="grid">
     {% for post in site.posts %}<a class="entry{% if post.layout == 'note' %} is-note{% elsif forloop.first %} lead{% endif %}" data-tags="{% for tag in post.tags %}{{ tag | slugify }} {% endfor %}" href="{{ post.url | relative_url }}">
-      {% if post.layout != "note" %}{% if post.image %}<span class="media"><img src="{{ post.image | relative_url }}" alt="" loading="lazy"></span>{% elsif post.chart %}<span class="media">{% include chart.html chart=post.chart %}</span>{% elsif post.map %}<span class="media"><span class="card-map" {% include map-data.html post=post %}></span></span>{% endif %}{% endif %}
-      <span class="words">{% include tags.html post=post %}<strong>{% if post.layout == "note" %}{{ post.excerpt | strip_html }}{% else %}{{ post.title }}{% endif %}</strong>{% if post.layout != "note" %}<span>{{ post.excerpt | strip_html }}</span>{% endif %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time></span>
+      {% if post.layout != "note" %}{% if post.image or post.chart or post.map %}<span class="print">{% include picture.html post=post %}</span>{% endif %}{% endif %}
+      <span class="words"><strong>{% if post.layout == "note" %}{{ post.excerpt | strip_html }}{% else %}{{ post.title }}{% endif %}</strong>{% if post.layout != "note" %}<span>{{ post.excerpt | strip_html }}</span>{% endif %}<time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%B %-d, %Y" }}</time></span>
     </a>
     {% endfor %}
   </div>
@@ -34,7 +32,8 @@ layout: default
 <section id="apps" class="apps">
   <h2>Apps</h2>
   {% for app in site.data.apps %}<article class="app">
-    <img src="{{ app.image | relative_url }}" alt="">
-    <div><h3 class="text-center">{{ app.name }}</h3><p>{{ app.about }}</p>{% if app.url %}<div class="text-center"><a class="button" href="{{ app.url }}" target="_blank">{{ app.button | default: "Open" }}</a></div>{% endif %}</div>
+    <div class="print"><img src="{{ app.image | relative_url }}" alt=""></div>
+    <div><h2>{{ app.name }}</h2><p>{{ app.about }}</p>{% if app.url %}<a class="button" href="{{ app.url }}" target="_blank">{{ app.button | default: "Open" }}</a>{% endif %}</div>
+    {% if forloop.first %}<img class="bird" src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="">{% endif %}
   </article>{% endfor %}
 </section>

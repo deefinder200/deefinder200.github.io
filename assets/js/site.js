@@ -1,4 +1,4 @@
-// Draws satellite maps with each post's places on them, and runs the front page.
+// Draws maps with each post's places on them, and runs the tag buttons and field trips.
 const TILES = {
   // Sharp close-ups of the United States
   usgs: (z, x, y) => `https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/${z}/${y}/${x}`,
@@ -6,7 +6,7 @@ const TILES = {
   eox: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/${z}/${y}/${x}.jpg`,
 };
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const narrow = matchMedia("(max-width: 1000px)");
+const phone = matchMedia("(max-width: 760px)");
 const read = (el, name) => (el.dataset[name] && el.dataset[name] !== "null" ? JSON.parse(el.dataset[name]) : null);
 const clean = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -23,8 +23,8 @@ function layTiles(el, scale, left, top, width, height, server) {
     for (let x = Math.floor(left / size); x <= Math.floor((left + width) / size); x++) {
       const tile = new Image();
       tile.alt = "";
-      // Half a pixel of overlap hides the seams
-      tile.style.cssText = `left:${x * size - left}px;top:${y * size - top}px;width:${size + 0.5}px;height:${size + 0.5}px`;
+      // A pixel of overlap hides the seams
+      tile.style.cssText = `left:${x * size - left}px;top:${y * size - top}px;width:${size + 1}px;height:${size + 1}px`;
       waiting.push(new Promise((done) => { tile.onload = done; tile.onerror = () => { tile.remove(); done(); }; }));
       tile.src = TILES[server](zoom, ((x % count) + count) % count, y);
       box.append(tile);
@@ -34,7 +34,7 @@ function layTiles(el, scale, left, top, width, height, server) {
   return Promise.all(waiting);
 }
 
-// Push photos apart until none overlap
+// Push the numbers of the stops apart until none overlap
 function spread(items, gap, avoid = []) {
   for (let round = 0; round < 120; round++) {
     for (const a of items) {
@@ -50,11 +50,12 @@ function spread(items, gap, avoid = []) {
   }
 }
 
-// Draw one map. Its kind decides where in the picture the places should go.
+// Draw one map. A field trip gets the red pencil route and its stops, any other map is a small satellite picture.
 async function drawMap(el) {
-  const kind = el.classList.contains("scene") ? "scene" : el.classList.contains("trip-map") ? "trip" : "card";
+  const trip = !!el.closest(".trip-map"), painting = trip && el.querySelector("img");
   const map = read(el, "map") || {}, walk = read(el, "walk") || [], stops = read(el, "stops") || [];
-  const { offsetWidth: width, offsetHeight: height } = el, big = kind === "scene" && !narrow.matches, small = width < 600;
+  if (painting) await painting.decode().catch(() => {});
+  const { offsetWidth: width, offsetHeight: height } = el, small = width < 600;
   if (!width) return;
   const shape = map.outline ? await (await fetch(map.outline)).json() : null;
   const rings = [], dots = [];
@@ -62,84 +63,70 @@ async function drawMap(el) {
     if (g.type === "Polygon") rings.push(g.coordinates[0].map(([lng, lat]) => world(lat, lng)));
     if (g.type === "MultiPoint") dots.push(...g.coordinates.map(([lng, lat]) => world(lat, lng)));
   }
-  const photo = kind === "scene" && !rings.length && !walk.length && map.lat && el.dataset.photo;
   const placed = rings.length ? rings.flat() : walk.length ? walk.map((w) => world(w[1], w[2])) : map.lat ? [world(map.lat, map.lng)] : [world(45, -91)];
 
   // The part of the picture that the places should fill: left, top, right, bottom
-  let frame = [0.1, 0.12, 0.9, 0.88];
-  if (kind === "trip") frame = [0.12, 0.14, 0.88, 0.86];
-  if (kind === "scene") {
-    const floor = big ? 1 - 170 / height : 0.8;
-    if (photo) frame = big ? [0.47, floor - 0.12, 0.53, floor - 0.12] : [0.18, 0.64, 0.18, 0.64];
-    else if (walk.length) frame = big ? [0.54, 0.15, 0.79, floor - 0.1] : [0.26, 0.17, 0.76, 0.66];
-    else if (dots.length) frame = big ? [0.01, 0.09, 0.92, floor] : [-0.35, 0.12, 1.02, 0.78];
-    else if (rings.length) frame = big ? [0.17, 0.32, 0.84, floor] : [-0.1, 0.26, 1.1, 0.76];
-    else frame = big ? [0.6, 0.4, 0.6, 0.4] : [0.5, 0.4, 0.5, 0.4];
-  }
+  const frame = trip ? [0.12, 0.14, 0.88, 0.86] : [0.1, 0.12, 0.9, 0.88];
   const xs = placed.map((p) => p[0]), ys = placed.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const closest = 256 * 2 ** (map.zoom || (walk.length ? 17.4 : photo || kind === "card" ? 10.5 : 7));
-  const scale = Math.min(closest, ((frame[2] - frame[0]) * width) / (x1 - x0 || 1e-9) || closest, ((frame[3] - frame[1]) * height) / (y1 - y0 || 1e-9) || closest);
-  const left = ((x0 + x1) / 2) * scale - ((frame[0] + frame[2]) / 2) * width, top = ((y0 + y1) / 2) * scale - ((frame[1] + frame[3]) / 2) * height;
+  const closest = 256 * 2 ** (map.zoom || (walk.length ? 17.4 : 10.5));
+  let scale = Math.min(closest, ((frame[2] - frame[0]) * width) / (x1 - x0 || 1e-9) || closest, ((frame[3] - frame[1]) * height) / (y1 - y0 || 1e-9) || closest);
+  let left = ((x0 + x1) / 2) * scale - ((frame[0] + frame[2]) / 2) * width, top = ((y0 + y1) / 2) * scale - ((frame[1] + frame[3]) / 2) * height;
+  // A painted map says where its own corners are: west, north, east, south
+  if (painting) {
+    const [west, north, east, south] = map.corners, a = world(north, west), b = world(south, east);
+    scale = width / (b[0] - a[0]);
+    left = a[0] * scale;
+    top = a[1] * scale;
+  }
   const at = ([x, y]) => [+(x * scale - left).toFixed(1), +(y * scale - top).toFixed(1)];
   const server = map.imagery || (scale > 256 * 2 ** 9.6 ? "usgs" : "eox");
   el.querySelectorAll(".tiles, .over").forEach((old) => old.remove());
-  const ready = layTiles(el, scale, left, top, width, height, server);
-  el.zoom = Math.log2(scale);
+  const ready = painting ? null : layTiles(el, scale, left, top, width, height, server);
 
   let art = "";
-  const id = "m" + [...document.querySelectorAll("[data-map]")].indexOf(el);
-  const round = (n, x, y, r, src) => `<clipPath id="${id}-${n}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><image href="${src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}-${n})"/><circle class="ring" cx="${x}" cy="${y}" r="${r}"/>`;
-  if (el.querySelector(".scene-chart")) art += `<rect class="shade" width="100%" height="100%" opacity=".66"/>`;
-  if (photo || walk.length) art += `<rect class="shade" width="100%" height="100%" opacity=".18"/>`;
-
   // Sightings, then the outline around them
-  if (dots.length && kind !== "card") {
+  if (dots.length) {
     const sorted = dots.map(at).sort((a, b) => a[0] - b[0]), step = Math.ceil(sorted.length / 40);
     for (let i = 0; i * step < sorted.length; i++) art += `<path class="seen" style="--i:${i}" d="${sorted.slice(i * step, (i + 1) * step).map(([x, y]) => `M${x} ${y}h0`).join("")}"/>`;
   }
   const color = clean(map.color || "#ffd23f");
   for (const ring of rings) art += `<path class="outline" pathLength="1" fill="${color}" fill-opacity="${dots.length ? 0.14 : 0.6}" stroke="${color}" d="M${ring.map((p) => at(p).join(" ")).join("L")}Z"/>`;
-  if (kind === "scene") for (const label of map.labels || []) {
+  if (!small) for (const label of map.labels || []) {
     const [x, y] = at(world(label.lat, label.lng));
-    art += `<text class="lab${big ? " big" : ""}" ${big ? "" : 'font-size="14"'} x="${x}" y="${y}" text-anchor="middle">${clean(label.text)}</text>`;
+    art += `<text class="lab" x="${x}" y="${y}" text-anchor="middle">${clean(label.text)}</text>`;
   }
 
-  // A walk: the route in the order of the finds, with photos at the stops
+  // A walk: the route in the order of the finds, with numbers at the stops
   if (walk.length) {
     const path = walk.map((w) => at(world(w[1], w[2]))), so = [0];
     path.slice(1).forEach((p, i) => so.push(so[i] + distance(p, path[i])));
     const share = so.map((s) => +(s / (so.at(-1) || 1)).toFixed(4)), line = path.map((p) => p.join(",")).join(" ");
-    if (kind === "trip") art += `<polyline class="route faint" points="${line}"/>`;
-    art += `<polyline class="route" pathLength="1" points="${line}"/>` + path.map(([x, y], i) => `<circle class="find" style="--t:${share[i]}" cx="${x}" cy="${y}" r="${small ? 3.5 : 5}"/>`).join("");
-    const chosen = stops.map(([find, src]) => ({ i: walk.findIndex((w) => w[0] === find), src })).filter((s) => s.i >= 0);
-    el.share = Object.fromEntries(chosen.map((s) => [walk[s.i][0], share[s.i]]));
-    if (kind === "trip") art += chosen.map((s, n) => `<g class="num" data-id="${walk[s.i][0]}" transform="translate(${path[s.i]})"><circle r="${small ? 13 : 16}"/><text y="6" text-anchor="middle">${n + 1}</text></g>`).join("");
-    if (kind === "scene") {
-      const r = small ? 21 : 40, middle = [0, 1].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
-      for (const s of chosen) {
-        const p = path[s.i], far = distance(p, middle) || 1;
-        s.at = [p[0] + ((p[0] - middle[0]) / far) * r * 2.1, p[1] + ((p[1] - middle[1]) / far) * r * 2.1];
-      }
-      spread(chosen, r * 2 + 14, path);
-      const floor = big ? height - 130 : height * 0.86;
-      art += chosen.map((s, n) => {
-        const x = Math.min(Math.max(s.at[0], r + 8), width - r - 8), y = Math.min(Math.max(s.at[1], r + 56), floor - r - 8), [px, py] = path[s.i];
-        return `<g class="stop" style="--t:${share[s.i]}"><line class="leader" x1="${px}" y1="${py}" x2="${x}" y2="${y}"/><circle class="spot" cx="${px}" cy="${py}" r="${small ? 5 : 8}"/>${round(n, x, y, r, clean(s.src))}</g>`;
-      }).join("");
+    el.share = {};
+    // The route is red pencil behind a mask, so that it can grow
+    const id = "walked" + [...document.querySelectorAll("[data-map]")].indexOf(el), c = small ? 2.5 : 4;
+    const marks = `${painting ? "" : `<polyline class="edge" points="${line}"/>`}<polyline points="${line}"/><path d="${path.map(([x, y]) => `M${x - c} ${y - c}l${2 * c} ${2 * c}m0-${2 * c}l-${2 * c} ${2 * c}`).join("")}"/>`;
+    art += `<mask id="${id}" maskUnits="userSpaceOnUse" width="${width}" height="${height}"><polyline class="route" pathLength="1" points="${line}"/></mask>${trip ? `<g class="pencil faint">${marks}</g>` : ""}<g class="pencil${small ? " fine" : ""}" mask="url(#${id})">${marks}</g>`;
+    if (trip) {
+      const r = small ? 14 : 21, middle = [0, 1].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
+      const chosen = stops.map(([id]) => walk.findIndex((w) => w[0] === id)).filter((i) => i >= 0).map((i) => {
+        const p = path[i], far = distance(p, middle) || 1;
+        return { i, at: [0, 1].map((k) => p[k] + ((p[k] - middle[k]) / far) * r * 2) };
+      });
+      spread(chosen, r * 3.2, path);
+      chosen.forEach(({ i, at: [x, y] }, n) => {
+        const [px, py] = path[i], id = walk[i][0];
+        el.share[id] = share[i];
+        x = Math.min(Math.max(x, r + 4), width - r - 4);
+        y = Math.min(Math.max(y, r + 4), height - r - 4);
+        art += `<line class="leader" x1="${px}" y1="${py}" x2="${x}" y2="${y}"/><g class="num" data-id="${id}" transform="translate(${x} ${y}) scale(${r / 21})"><circle r="21"/><path d="M-17-14C-5-30 24-28 23 0S0 29-17 20-25-14-9-23"/><text y="10" text-anchor="middle">${n + 1}</text></g>`;
+      });
     }
   }
+  if (painting) art += `<g class="north" transform="translate(${width - 70} 26) scale(${small ? 0.6 : 1})"><path d="M0 74V4M-12 20L0 0L12 20"/><text y="104" text-anchor="middle">N</text></g>`;
+  if (!trip && map.lat && !rings.length && !walk.length) { const [x, y] = at(placed[0]); art += `<circle class="spot" cx="${x}" cy="${y}" r="9"/>`; }
 
-  // One photo in a lens, tied to its place
-  if (photo) {
-    const [x, y] = at(placed[0]), r = big ? Math.min(width * 0.148, (height - 210) / 2.6) : width * 0.27, cx = big ? width * 0.72 : width * 0.66, cy = big ? r + 88 : r + 62;
-    art += `<g><line class="leader" x1="${x}" y1="${y}" x2="${cx}" y2="${cy}"/><circle class="spot" cx="${x}" cy="${y}" r="${small ? 7 : 10}"/><g class="lens">${round("lens", cx, cy, r, clean(photo))}</g></g><text class="lab" ${small ? 'font-size="14"' : ""} x="${x + (small ? 0 : 20)}" y="${y + (small ? 24 : 36)}">${clean(map.name || "")}</text>`;
-  }
-  if (kind === "card" && map.lat && !rings.length && !walk.length) { const [x, y] = at(placed[0]); art += `<circle class="spot" cx="${x}" cy="${y}" r="9"/>`; }
-
-  el.insertAdjacentHTML(el.querySelector(".scene-chart") ? "afterbegin" : "beforeend", `<svg class="over" viewBox="0 0 ${width} ${height}" aria-hidden="true">${art}</svg>`);
-  if (el.querySelector(".scene-chart")) el.prepend(el.querySelector(".tiles"));
-  el.classList.toggle("dotted", dots.length > 0);
+  el.insertAdjacentHTML("beforeend", `<svg class="over" viewBox="0 0 ${width} ${height}" aria-hidden="true">${art}</svg>`);
   return ready;
 }
 
@@ -147,7 +134,7 @@ async function drawMap(el) {
 const drawn = new Map();
 const need = (el) => drawn.get(el) || (drawn.set(el, drawMap(el).catch(() => {})), drawn.get(el));
 const soon = new IntersectionObserver((seen) => seen.forEach((s) => { if (s.isIntersecting) { soon.unobserve(s.target); need(s.target); } }), { rootMargin: "300px" });
-document.querySelectorAll(".card-map, .trip-map").forEach((el) => soon.observe(el));
+document.querySelectorAll("[data-map]").forEach((el) => soon.observe(el));
 let wide = innerWidth, waiting;
 addEventListener("resize", () => {
   if (innerWidth === wide) return;
@@ -159,41 +146,10 @@ addEventListener("resize", () => {
   }, 250);
 });
 
-// The front page: the newest posts take turns on the big map
-const stage = document.querySelector(".stage");
-if (stage) {
-  const caps = [...stage.querySelectorAll(".cap")], tabs = [...stage.querySelectorAll(".strip button")];
-  const scenes = new Map([...stage.querySelectorAll(".scene")].map((s) => [s.dataset.scene, s])), plain = scenes.get("plain");
-  let current = null, turn = 0;
-  const fly = async (next) => {
-    const mine = ++turn;
-    // Give the satellite pictures a moment, but never hold the page up
-    await Promise.race([need(next), new Promise((done) => setTimeout(done, 1500))]);
-    if (mine !== turn || next === current) return;
-    const from = current, deeper = from && next.zoom > from.zoom + 0.3;
-    current = next;
-    scenes.forEach((s) => s.classList.remove("on", "leaving"));
-    next.classList.add("on");
-    stage.classList.toggle("busy", next.classList.contains("dotted"));
-    if (!from || still) return;
-    const timing = { duration: 1000, easing: "cubic-bezier(.55, 0, .25, 1)" };
-    from.classList.add("leaving");
-    from.style.transformOrigin = next.style.transformOrigin = narrow.matches ? "50% 60%" : "68% 62%";
-    from.animate([{ transform: "none", opacity: 1 }, { transform: deeper ? "scale(3)" : "scale(.8)", opacity: 0 }], timing).onfinish = () => from.classList.remove("leaving");
-    next.animate([{ transform: deeper ? "none" : "scale(2.2)", opacity: 0 }, { transform: "none", opacity: 1 }], timing);
-  };
-  const show = (i) => {
-    caps.forEach((c, k) => (c.hidden = k !== i));
-    tabs.forEach((t, k) => t.setAttribute("aria-pressed", k === i));
-    if (narrow.matches) tabs[i].parentElement.scrollTo({ left: tabs[i].offsetLeft - 18, behavior: still ? "auto" : "smooth" });
-    return fly(scenes.get(String(i)) || plain);
-  };
-  tabs.forEach((t, i) => t.addEventListener("click", () => show(i)));
-  // Open on the newest post
-  show(0);
-
-  // The buttons under Posts are the tags
-  const entries = [...document.querySelectorAll(".entry")], chips = [...document.querySelectorAll(".chips button")];
+// The buttons under Posts are the tags
+const chips = [...document.querySelectorAll(".chips button")];
+if (chips.length) {
+  const entries = [...document.querySelectorAll(".entry")];
   const filter = (tag) => {
     chips.forEach((c) => c.setAttribute("aria-pressed", c.dataset.tag === tag));
     entries.forEach((e) => (e.hidden = tag !== "" && !e.dataset.tags.split(" ").includes(tag)));
@@ -207,13 +163,19 @@ if (stage) {
   if (chips.some((c) => c.dataset.tag === asked)) filter(asked);
 }
 
-// A field trip: the route grows as you scroll from stop to stop
-const trip = document.querySelector(".trip-map"), list = [...document.querySelectorAll(".trip li")];
+// A field trip: the route grows from stop to stop as you scroll
+const trip = document.querySelector(".trip-map [data-map]"), list = [...document.querySelectorAll(".trip li")];
 function follow() {
-  const route = trip?.querySelector(".route:not(.faint)");
+  const route = trip?.querySelector(".route");
   if (!route) return;
-  const line = innerHeight * (innerWidth <= 760 ? 0.85 : 0.6), now = list.filter((s) => s.getBoundingClientRect().top < line).at(-1)?.dataset.id;
-  route.style.strokeDashoffset = 1 - (trip.share[now] ?? 0);
+  // On phones the map stays in view, so the route keeps up with the photos. On larger screens
+  // it is finished by the time the map has scrolled away.
+  const bottom = trip.getBoundingClientRect().bottom + scrollY - innerHeight * 0.35, end = document.documentElement.scrollHeight - innerHeight;
+  const reached = still || scrollY > end - 2 ? list.length + 1 : phone.matches
+    ? list.filter((s) => s.getBoundingClientRect().top < innerHeight * 0.65).length
+    : 1 + Math.floor((scrollY / Math.max(Math.min(bottom, end - 1), 1)) * list.length);
+  const now = list[reached - 1]?.dataset.id;
+  route.style.strokeDashoffset = 1 - (reached > list.length ? 1 : trip.share[now] ?? 0);
   trip.querySelectorAll(".num").forEach((n) => n.classList.toggle("now", n.dataset.id === now));
 }
 if (trip) {

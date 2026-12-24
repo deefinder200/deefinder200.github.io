@@ -32,7 +32,7 @@ image: /assets/posts/2027-01-15-snowy-owl/owl.jpg
 ---
 ```
 
-- The newest six posts take turns on the big map. The newest one opens first.
+- The newest post opens the front page, with its photo (`image`), chart or satellite map taped in, whichever it has.
 - A post with a future date stays hidden. It appears the first time the site is rebuilt after that date.
 - Put photos in `assets/posts`, in a folder named like the post. Make them about 1600 pixels wide, so that the page loads quickly.
 - `button: See the photo` changes the words on the front page's yellow button.
@@ -41,7 +41,7 @@ image: /assets/posts/2027-01-15-snowy-owl/owl.jpg
 
 **Every tag becomes a button under Posts.** Write a new tag in any post and its button appears by itself. A post can have several. Spell a tag the same way each time, capital letters included, or you get two buttons.
 
-These seven have their own icon: `Field Trip`, `Range Map`, `Photo Find`, `By the Numbers`, `Apps`, `Chickadees`, `Quick Note`. Put one of them first in the list, because the first tag is the one shown on the big map.
+These seven have their own icon: `Field Trip`, `Range Map`, `Photo Find`, `By the Numbers`, `Apps`, `Chickadees`, `Quick Note`.
 
 ## Show a place on the map
 
@@ -79,7 +79,16 @@ New apps can also go in `_data/apps.yml`, which fills the Apps section.
 4. In the post, write `walk: january-marsh` under `map:`.
 5. List a few `stops`. Each `id` is the number at the end of the sighting's address on iNaturalist.
 
+A stop can also have a `sketch:`, a small drawing with a see-through background. It sits beside the name of the find.
+
 The route connects your finds in the order that you made them. Sightings with hidden locations are skipped. Remove a row from the file to leave out anything else, such as a rare plant or a find on private land.
+
+## A painted map (optional)
+
+Every post works without one. The painted maps on the Boreal Chickadee post and the December walk are extras.
+
+- **Field trip:** add `painting:` (the picture) and `corners:` under `map:`. The corners are the longitude and latitude of the picture's edges, in the order west, north, east, south. The picture has to use the same projection as web maps (Web Mercator) with north at the top. The red route then lands in the right place by itself.
+- **Top of the front page:** add `painting: boreal-range-map.html` to a post, where the name is a file in `_includes`. It replaces the photo or satellite map while that post is the newest one.
 
 ## Credits
 

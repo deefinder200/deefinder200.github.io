@@ -1,0 +1,2 @@
+{% comment %} The picture of include.post: its photo, its chart or its satellite map, whichever comes first. {% endcomment %}
+{% if include.post.image %}<img src="{{ include.post.image | relative_url }}" alt="" loading="lazy">{% elsif include.post.chart %}{% include chart.html chart=include.post.chart %}{% elsif include.post.map %}<span class="card-map" {% include map-data.html post=include.post %}></span>{% endif %}
