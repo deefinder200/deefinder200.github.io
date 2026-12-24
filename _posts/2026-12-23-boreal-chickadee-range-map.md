@@ -6,6 +6,7 @@ date: 2026-12-23T09:00:00-06:00
 excerpt: How we drew a range outline for the Boreal Chickadee from iNaturalist sightings, a map of forests and a few corrections by hand.
 tags: [Range Map, Chickadees]
 button: See how we drew it
+painting: boreal-range-map.html
 map:
   outline: /assets/posts/2026-12-23-boreal-chickadee-range-map/outline.geojson
 ---

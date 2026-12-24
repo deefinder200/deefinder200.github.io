@@ -11,10 +11,13 @@ map:
   name: Parrish Oak Savanna
   lat: 43.05
   lng: -89.81
+  painting: /assets/posts/2026-12-21-december-morning/painted-map.webp
+  corners: [-89.815201, 43.055161, -89.806922, 43.049838]
 stops:
   - id: 421082721
     name: Smooth sumac
     photo: /assets/posts/2026-12-21-december-morning/sumac.jpg
+    sketch: /assets/posts/2026-12-21-december-morning/sumac-sketch.webp
     text:
   - id: 421083817
     name: Pixie cup lichens
@@ -27,6 +30,7 @@ stops:
   - id: 421094224
     name: Raccoon tracks
     photo: /assets/posts/2026-12-21-december-morning/tracks.jpg
+    sketch: /assets/posts/2026-12-21-december-morning/tracks-sketch.svg
     text:
   - id: 421091818
     name: Chicken of the woods
@@ -35,6 +39,7 @@ stops:
   - id: 421095318
     name: Compass plant
     photo: /assets/posts/2026-12-21-december-morning/compass.jpg
+    sketch: /assets/posts/2026-12-21-december-morning/compass-sketch.webp
     text:
 ---
 
