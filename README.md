@@ -81,7 +81,7 @@ New apps can also go in `_data/apps.yml`, which fills the Apps section.
 
 A stop can also have a `sketch:`, a small drawing with a see-through background. It sits beside the name of the find.
 
-The route connects your finds in the order that you made them. Sightings with hidden locations are skipped. Remove a row from the file to leave out anything else, such as a rare plant or a find on private land.
+The route is one soft line through your finds, in the order that you made them. It passes beside some of them instead of zigzagging between them. Sightings with hidden locations are skipped. Remove a row from the file to leave out anything else, such as a rare plant or a find on private land.
 
 ## A painted map (optional)
 

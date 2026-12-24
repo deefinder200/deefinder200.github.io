@@ -5,12 +5,12 @@ layout: default
 <section class="newest">
   <div class="newest-text">
     {% include tags.html post=newest %}
-    <h1>{{ newest.title }}</h1>
+    <h1><a href="{{ newest.url | relative_url }}">{{ newest.title }}</a></h1>
     <a class="button" href="{{ newest.url | relative_url }}">{{ newest.button | default: "Read the post" }}</a>
   </div>
-  {% if newest.painting %}{% include {{ newest.painting }} %}{% else %}
+  <a class="newest-art" href="{{ newest.url | relative_url }}" tabindex="-1">{% if newest.painting %}{% include {{ newest.painting }} %}{% else %}
   {% if newest.image or newest.chart or newest.map %}<div class="print">{% include picture.html post=newest %}</div>{% endif %}
-  <figure class="bird"><img src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="Pencil sketch of a Black-capped Chickadee"></figure>{% endif %}
+  <figure class="bird"><img src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="Pencil sketch of a Black-capped Chickadee"></figure>{% endif %}</a>
 </section>
 
 <section class="log" id="posts">
