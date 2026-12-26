@@ -77,7 +77,7 @@ New apps can also go in `_data/apps.yml`, which fills the Apps section.
 2. Under the columns, keep only `id`, `time_observed_at`, `latitude`, `longitude`, `coordinates_obscured` and `common_name`. **Leave out `private_latitude` and `private_longitude`.** Everything in this repository is public, so those two would give away the locations you have hidden.
 3. Save the file in `_data/walks`, for example as `january-marsh.csv`.
 4. In the post, write `walk: january-marsh` under `map:`.
-5. List a few `stops`. Each `id` is the number at the end of the sighting's address on iNaturalist.
+5. List a few `stops`. Each `id` is the number at the end of the sighting's address on iNaturalist. The photo links there.
 
 A stop can also have a `sketch:`, a small drawing with a see-through background. It sits beside the name of the find.
 

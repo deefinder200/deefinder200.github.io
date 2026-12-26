@@ -17,7 +17,7 @@ layout: default
   </div>
   <ol>
     {% for stop in page.stops %}{% assign id = stop.id | append: "" %}{% assign row = rows | where: "id", id | first %}<li data-id="{{ stop.id }}">
-      <div class="print"><img src="{{ stop.photo | relative_url }}" alt="{{ stop.name | escape }}" loading="lazy"></div>
+      <a class="print" href="https://www.inaturalist.org/observations/{{ stop.id }}" target="_blank" title="See it on iNaturalist"><img src="{{ stop.photo | relative_url }}" alt="{{ stop.name | escape }}" loading="lazy"></a>
       <div><h2><span>{{ forloop.index }}</span>{{ stop.name }}</h2>
       <p>{% if row %}Found at {{ row.time_observed_at | date_to_xmlschema | date: "%-I:%M %P" | replace: "am", "a.m." | replace: "pm", "p.m." }} {% endif %}{{ stop.text }}</p></div>
       {% if stop.sketch %}<img class="sketch" src="{{ stop.sketch | relative_url }}" alt="" loading="lazy">{% endif %}

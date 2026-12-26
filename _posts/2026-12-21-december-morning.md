@@ -1,6 +1,6 @@
 ---
 layout: field-trip
-title: 73 finds on a December morning
+title: An Oak Savanna
 date: 2026-12-21
 tags: [Field Trip]
 excerpt: A walk drawn from one morning of iNatting.
@@ -14,23 +14,21 @@ map:
   painting: /assets/posts/2026-12-21-december-morning/painted-map.webp
   corners: [-89.815201, 43.055161, -89.806922, 43.049838]
 stops:
-  - id: 421082721
-    name: Smooth sumac
-    photo: /assets/posts/2026-12-21-december-morning/sumac.jpg
-    sketch: /assets/posts/2026-12-21-december-morning/sumac-sketch.webp
+  - id: 421250826
+    name: Star moss
+    photo: /assets/posts/2026-12-21-december-morning/moss.jpg
+    text:
+  - id: 421084179
+    name: Fasciated bush clover
+    photo: /assets/posts/2026-12-21-december-morning/clover.jpg
     text:
   - id: 421083817
     name: Pixie cup lichens
     photo: /assets/posts/2026-12-21-december-morning/lichen.jpg
     text:
-  - id: 421087569
-    name: Rose hip
-    photo: /assets/posts/2026-12-21-december-morning/rose.jpg
-    text:
-  - id: 421094224
-    name: Raccoon tracks
-    photo: /assets/posts/2026-12-21-december-morning/tracks.jpg
-    sketch: /assets/posts/2026-12-21-december-morning/tracks-sketch.svg
+  - id: 421083271
+    name: Prickly pear cactus
+    photo: /assets/posts/2026-12-21-december-morning/cactus.jpg
     text:
   - id: 421091818
     name: Chicken of the woods
@@ -40,6 +38,11 @@ stops:
     name: Compass plant
     photo: /assets/posts/2026-12-21-december-morning/compass.jpg
     sketch: /assets/posts/2026-12-21-december-morning/compass-sketch.webp
+    text:
+  - id: 421095601
+    name: Black knot
+    photo: /assets/posts/2026-12-21-december-morning/black-knot.jpg
+    sketch: /assets/posts/2026-12-21-december-morning/black-knot-sketch.webp
     text:
 ---
 
