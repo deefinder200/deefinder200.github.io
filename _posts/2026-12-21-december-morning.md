@@ -29,7 +29,7 @@ stops:
   - id: 421083271
     name: Prickly pear cactus
     photo: /assets/posts/2026-12-21-december-morning/cactus.jpg
-    text:
+    text: I found a large patch of them on the south facing bluff where there are probably drought-like conditions.
   - id: 421091818
     name: Chicken of the woods
     photo: /assets/posts/2026-12-21-december-morning/fungus.jpg
@@ -47,5 +47,3 @@ stops:
 ---
 
 In a quest to find new places to iNat, I came across observations of Prickly Pear Cacti on iNaturalist. I didn't even know Wisconsin had Cacti so I set out to find them at the [Parrish Oak Savanna](https://dnr.wisconsin.gov/topic/statenaturalareas/ParrishOakSavanna) in Blue Mounds. It's a small state natural area managed by [The Prairie Enthusiasts](https://theprairieenthusiasts.org/).
-
-I found a large patch of them on the south facing bluff where there are probably drought-like conditions.
