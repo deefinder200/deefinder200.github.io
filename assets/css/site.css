@@ -98,7 +98,6 @@ a:hover { text-decoration-color: var(--red); }
 .newest .bird { justify-self: end; width: 380px; margin: -10px 30px 0 0; }
 .newest .trip-map { justify-self: end; }
 .newest .trip-map > div > img { max-height: 600px; }
-.newest .trip-map + .bird { width: 250px; margin: -14px 40px 0 0; }
 .newest .num, .newest .leader { display: none; }
 .newest .bird.boreal { position: relative; justify-self: start; width: 410px; margin: -52px 0 0 -10px; }
 .bird figcaption { position: absolute; left: 100%; bottom: 58px; width: max-content; margin-left: 56px; font-size: 20px; line-height: 1.3; }
@@ -184,7 +183,7 @@ a:hover { text-decoration-color: var(--red); }
 .trip .num path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
 .trip .num.now circle { fill: var(--yellow); }
 /* A paper cut-out of the chickadee sits on the lower right corner of the map */
-.trip .bird { position: absolute; z-index: 1; right: -2%; bottom: -1%; width: 16%; height: auto; filter: drop-shadow(0 3px 5px rgba(30, 45, 30, 0.4)); }
+.trip-map > div > .bird { position: absolute; z-index: 1; margin: 0; right: -2%; bottom: -1%; width: 16%; height: auto; filter: drop-shadow(0 3px 5px rgba(30, 45, 30, 0.4)); }
 .trip ol { grid-column: 2; margin: 48px 0 0; padding: 0 0 72px; list-style: none; }
 .trip li { display: flex; flex-wrap: wrap; align-content: start; gap: 26px 10px; padding-top: 64px; }
 .trip li .print { flex: 0 0 100%; aspect-ratio: 38 / 47; max-height: 76svh; transition: transform 0.4s; }
