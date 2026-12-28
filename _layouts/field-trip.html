@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-{% assign rows = site.data.walks[page.map.walk] %}
+{% assign trip = page.map["field-trip"] %}{% assign rows = site.data["field-trips"][trip] %}
 <article class="trip">
   <div class="trip-text">
     {% include tags.html post=page links=true %}

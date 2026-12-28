@@ -67,7 +67,7 @@ The `layout:` line decides how the post's own page looks. The easiest way to sta
 | By the numbers | `post` | `chart`, with a number for each bar | `2026-12-22-year-of-sightings.md` |
 | New app | `app` | `app` (the link) and `image` | `2026-11-30-chickadee-map.md` |
 | Range map | `post` | `map` with an `outline` file (GeoJSON) | `2026-12-23-boreal-chickadee-range-map.md` |
-| Field trip | `field-trip` | `map` with a `walk`, and a list of `stops` | `2026-12-21-december-morning.md` |
+| Field trip | `field-trip` | `map` with a `field-trip`, and a list of `stops` | `2026-12-21-december-morning.md` |
 
 New apps can also go in `_data/apps.yml`, which fills the Apps section.
 
@@ -75,8 +75,8 @@ New apps can also go in `_data/apps.yml`, which fills the Apps section.
 
 1. Go to https://www.inaturalist.org/observations/export and choose your sightings from one outing.
 2. Under the columns, keep only `id`, `time_observed_at`, `latitude`, `longitude`, `coordinates_obscured` and `common_name`. **Leave out `private_latitude` and `private_longitude`.** Everything in this repository is public, so those two would give away the locations you have hidden.
-3. Save the file in `_data/walks`, for example as `january-marsh.csv`.
-4. In the post, write `walk: january-marsh` under `map:`.
+3. Save the file in `_data/field-trips`, for example as `january-marsh.csv`.
+4. In the post, write `field-trip: january-marsh` under `map:`.
 5. List a few `stops`. Each `id` is the number at the end of the sighting's address on iNaturalist. The photo links there.
 
 A stop can also have a `sketch:`, a small drawing with a see-through background. It sits beside the name of the find.
@@ -85,10 +85,10 @@ The route is one soft line through your finds, in the order that you made them. 
 
 ## A painted map (optional)
 
-Every post works without one. The painted maps on the Boreal Chickadee post and the December walk are extras.
+Every post works without one. The painted maps on the Boreal Chickadee post and the field trips are extras.
 
-- **Field trip:** add `painting:` (the picture) and `corners:` under `map:`. The corners are the longitude and latitude of the picture's edges, in the order west, north, east, south. The picture has to use the same projection as web maps (Web Mercator) with north at the top. The red route then lands in the right place by itself.
-- **Top of the front page:** add `painting: boreal-range-map.html` to a post, where the name is a file in `_includes`. It replaces the photo or satellite map while that post is the newest one.
+- **Field trip:** add `painting:` (the picture) and `corners:` under `map:`. The corners are the longitude and latitude of the picture's edges, in the order west, north, east, south. The picture has to use the same projection as web maps (Web Mercator) with north at the top. The red route then lands in the right place by itself. Add `north: false` under `map:` if the picture has its own compass.
+- **Top of the front page:** add `painting: boreal-range-map.html` to a post, where the name is a file in `_includes`. It replaces the photo or satellite map while that post is the newest one. For a field trip with a painted map, use `painting: field-trip-map.html`, which shows that map and draws the route on it.
 
 ## Credits
 
