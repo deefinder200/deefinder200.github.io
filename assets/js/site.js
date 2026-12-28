@@ -76,7 +76,7 @@ function soften(path, near) {
 
 // Draw one map. A field trip gets the red pencil route and its stops, any other map is a small satellite picture.
 async function drawMap(el) {
-  const trip = !!el.closest(".trip-map"), painting = el.querySelector(":scope > img");
+  const trip = !!el.closest(".trip-map"), painting = el.querySelector(":scope > img:not(.bird)");
   const map = read(el, "map") || {}, fieldTrip = read(el, "fieldTrip") || [], stops = read(el, "stops") || [];
   if (painting) await painting.decode().catch(() => {});
   const { offsetWidth: width, offsetHeight: height } = el, small = width < 600;
