@@ -24,7 +24,7 @@ stops:
     name: Apical rosinweed gall wasp
     photo: /assets/posts/2026-12-24-windy-christmas-eve/gall.jpg
     sketch: /assets/posts/2026-12-24-windy-christmas-eve/gall-sketch.webp
-    text: "This is one of four in the area. Up to 20 young wasps can share one gall, and they stay inside all winter. The species is of special concern in Wisconsin."
+    text: "This is one of four in the area. <a href='https://www.ars.usda.gov/ARSUserFiles/38279/EnvironEnto1333.pdf' target='_blank'>Up to 20 young wasps can share one gall</a> (Fay and Samenus, 1993), and they stay inside all winter. The species is of special concern in Wisconsin."
   - id: 422314771
     name: Sparrow nest
     photo: /assets/posts/2026-12-24-windy-christmas-eve/nest.jpg
