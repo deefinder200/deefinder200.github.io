@@ -11,9 +11,8 @@ layout: default
   </div>
   <div class="trip-side">
     <div class="trip-map{% unless page.map.painting %} print{% endunless %}">
-      <div {% include map-data.html post=page %}>{% if page.map.painting %}<img src="{{ page.map.painting | relative_url }}" alt="">{% endif %}</div>
+      <div {% include map-data.html post=page %}>{% if page.map.painting %}<img src="{{ page.map.painting | relative_url }}" alt="">{% endif %}<img class="bird" src="{{ '/assets/img/black-capped-chickadee-cutout.webp' | relative_url }}" alt=""></div>
     </div>
-    <img class="bird" src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="">
   </div>
   <ol>
     {% for stop in page.stops %}{% assign id = stop.id | append: "" %}{% assign row = rows | where: "id", id | first %}<li data-id="{{ stop.id }}">

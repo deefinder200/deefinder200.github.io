@@ -170,8 +170,8 @@ a:hover { text-decoration-color: var(--red); }
 .trip-text { grid-column: 2; padding-top: 10px; }
 .trip-text h1 { margin-top: 18px; font-size: clamp(2.5rem, 5.4vw, 4.8rem); }
 .trip-text .prose { margin-top: 26px; }
-.trip-side { grid-area: 1 / 1 / 3; align-self: start; position: sticky; top: 24px; }
-.trip-map > div { position: relative; width: fit-content; }
+.trip-side { grid-area: 1 / 1 / 3; align-self: start; position: sticky; top: 110px; display: grid; align-content: center; height: calc(100svh - 220px); }
+.trip-map > div { position: relative; width: fit-content; margin-inline: auto; }
 .trip-map > div > img { max-height: calc(100svh - 200px); }
 .trip-map.print { --turn: 1deg; margin-top: 12px; }
 .trip-map.print > div { width: auto; height: min(660px, 100svh - 320px); }
@@ -183,7 +183,8 @@ a:hover { text-decoration-color: var(--red); }
 .trip .num circle { fill: #f7f9ee; transition: fill 0.3s; }
 .trip .num path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; }
 .trip .num.now circle { fill: var(--yellow); }
-.trip .bird { width: 280px; margin: -10px 0 0 auto; }
+/* A paper cut-out of the chickadee sits on the lower right corner of the map */
+.trip .bird { position: absolute; z-index: 1; right: -2%; bottom: -1%; width: 16%; height: auto; filter: drop-shadow(0 3px 5px rgba(30, 45, 30, 0.4)); }
 .trip ol { grid-column: 2; margin: 48px 0 0; padding: 0 0 72px; list-style: none; }
 .trip li { display: flex; flex-wrap: wrap; align-content: start; gap: 26px 10px; padding-top: 64px; }
 .trip li .print { flex: 0 0 100%; aspect-ratio: 38 / 47; max-height: 76svh; transition: transform 0.4s; }
@@ -256,7 +257,6 @@ a:hover { text-decoration-color: var(--red); }
   .trip-map > div > img { max-height: 42svh; }
   .trip-map.print { top: 20px; margin: 44px 0 0; padding: 12px; background: #fff; }
   .trip-map.print > div { height: 36svh; }
-  .trip .bird { width: 220px; margin: 34px 0 0 auto; }
   .trip ol { margin-top: 0; padding-bottom: 52px; }
   .trip li { padding-top: 48px; }
   .trip li h2 { font-size: 30px; }
