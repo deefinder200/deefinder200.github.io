@@ -1,3 +1,2 @@
 {% comment %} The painted map of a field trip at the top of the front page while that trip is the newest post. The route draws itself. {% endcomment %}
-<div class="trip-map"><div {% include map-data.html post=newest %}><img src="{{ newest.map.painting | relative_url }}" alt="Painted map of {{ newest.map.name | escape }} with the route of the field trip"></div></div>
-<figure class="bird"><img src="{{ '/assets/img/black-capped-chickadee.webp' | relative_url }}" alt="Pencil sketch of a Black-capped Chickadee"></figure>
+<div class="trip-map"><div {% include map-data.html post=newest %}><img src="{{ newest.map.painting | relative_url }}" alt="Painted map of {{ newest.map.name | escape }} with the route of the field trip"><img class="bird" src="{{ '/assets/img/black-capped-chickadee-cutout.webp' | relative_url }}" alt=""></div></div>
