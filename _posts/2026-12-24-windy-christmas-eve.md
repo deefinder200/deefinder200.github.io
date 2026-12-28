@@ -3,7 +3,7 @@ layout: field-trip
 title: A Windy Christmas Eve
 date: 2026-12-24
 tags: [Field Trip]
-excerpt: Sixty-seven finds on the edge of a sea of Rattlesnake Master.
+excerpt: A field trip to the edge of a sea of Rattlesnake Master.
 button: Follow the map
 painting: field-trip-map.html
 where: Near Flagstone Park, Madison, Wisconsin, December 24, 2026
