@@ -50,7 +50,7 @@ function spread(items, gap, avoid = []) {
   }
 }
 
-// Turn the finds of a walk into one soft line. Finds close together share a bend, so the line doesn't jump between them.
+// Turn the finds of a field trip into one soft line. Finds close together share a bend, so the line doesn't jump between them.
 function soften(path, near) {
   const bends = [], line = [path[0]], steps = 10;
   const bend = path.map((p) => {
@@ -77,7 +77,7 @@ function soften(path, near) {
 // Draw one map. A field trip gets the red pencil route and its stops, any other map is a small satellite picture.
 async function drawMap(el) {
   const trip = !!el.closest(".trip-map"), painting = trip && el.querySelector("img");
-  const map = read(el, "map") || {}, walk = read(el, "walk") || [], stops = read(el, "stops") || [];
+  const map = read(el, "map") || {}, fieldTrip = read(el, "fieldTrip") || [], stops = read(el, "stops") || [];
   if (painting) await painting.decode().catch(() => {});
   const { offsetWidth: width, offsetHeight: height } = el, small = width < 600;
   if (!width) return;
@@ -87,13 +87,13 @@ async function drawMap(el) {
     if (g.type === "Polygon") rings.push(g.coordinates[0].map(([lng, lat]) => world(lat, lng)));
     if (g.type === "MultiPoint") dots.push(...g.coordinates.map(([lng, lat]) => world(lat, lng)));
   }
-  const placed = rings.length ? rings.flat() : walk.length ? walk.map((w) => world(w[1], w[2])) : map.lat ? [world(map.lat, map.lng)] : [world(45, -91)];
+  const placed = rings.length ? rings.flat() : fieldTrip.length ? fieldTrip.map((w) => world(w[1], w[2])) : map.lat ? [world(map.lat, map.lng)] : [world(45, -91)];
 
   // The part of the picture that the places should fill: left, top, right, bottom
   const frame = trip ? [0.12, 0.14, 0.88, 0.86] : [0.1, 0.12, 0.9, 0.88];
   const xs = placed.map((p) => p[0]), ys = placed.map((p) => p[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const closest = 256 * 2 ** (map.zoom || (walk.length ? 17.4 : 10.5));
+  const closest = 256 * 2 ** (map.zoom || (fieldTrip.length ? 17.4 : 10.5));
   let scale = Math.min(closest, ((frame[2] - frame[0]) * width) / (x1 - x0 || 1e-9) || closest, ((frame[3] - frame[1]) * height) / (y1 - y0 || 1e-9) || closest);
   let left = ((x0 + x1) / 2) * scale - ((frame[0] + frame[2]) / 2) * width, top = ((y0 + y1) / 2) * scale - ((frame[1] + frame[3]) / 2) * height;
   // A painted map says where its own corners are: west, north, east, south
@@ -121,14 +121,14 @@ async function drawMap(el) {
     art += `<text class="lab" x="${x}" y="${y}" text-anchor="middle">${clean(label.text)}</text>`;
   }
 
-  // A walk: the route in the order of the finds, with numbers at the stops
-  if (walk.length) {
-    const path = walk.map((w) => at(world(w[1], w[2]))), soft = soften(path, Math.max(x1 - x0, y1 - y0) * scale * 0.06), so = [0];
+  // A field trip: the route in the order of the finds, with numbers at the stops
+  if (fieldTrip.length) {
+    const path = fieldTrip.map((w) => at(world(w[1], w[2]))), soft = soften(path, Math.max(x1 - x0, y1 - y0) * scale * 0.06), so = [0];
     soft.line.slice(1).forEach((p, i) => so.push(so[i] + distance(p, soft.line[i])));
     const share = soft.spot.map((i) => +(so[i] / (so.at(-1) || 1)).toFixed(4)), line = soft.line.map((p) => p.join(",")).join(" ");
     el.share = {};
     // The route is red pencil behind a mask, so that it can grow
-    const id = "walked" + [...document.querySelectorAll("[data-map]")].indexOf(el), c = small ? 2.5 : 4;
+    const id = "route" + [...document.querySelectorAll("[data-map]")].indexOf(el), c = small ? 2.5 : 4;
     const lines = `${painting ? "" : `<polyline class="edge" points="${line}"/>`}<polyline points="${line}"/>`;
     const finds = `<path d="${path.map(([x, y]) => `M${x - c} ${y - c}l${2 * c} ${2 * c}m0-${2 * c}l-${2 * c} ${2 * c}`).join("")}"/>`;
     // A wider mask for the finds, because the soft line passes beside some of them
@@ -136,13 +136,13 @@ async function drawMap(el) {
     art += (trip ? `<g class="pencil faint">${lines + finds}</g>` : "") + mask("line", lines) + mask("finds", finds);
     if (trip) {
       const r = small ? 14 : 21, middle = [0, 1].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
-      const chosen = stops.map(([id]) => walk.findIndex((w) => w[0] === id)).filter((i) => i >= 0).map((i) => {
+      const chosen = stops.map(([id]) => fieldTrip.findIndex((w) => w[0] === id)).filter((i) => i >= 0).map((i) => {
         const p = path[i], far = distance(p, middle) || 1;
         return { i, at: [0, 1].map((k) => p[k] + ((p[k] - middle[k]) / far) * r * 2) };
       });
       spread(chosen, r * 3.2, path);
       chosen.forEach(({ i, at: [x, y] }, n) => {
-        const [px, py] = path[i], id = walk[i][0];
+        const [px, py] = path[i], id = fieldTrip[i][0];
         el.share[id] = share[i];
         x = Math.min(Math.max(x, r + 4), width - r - 4);
         y = Math.min(Math.max(y, r + 4), height - r - 4);
@@ -150,8 +150,8 @@ async function drawMap(el) {
       });
     }
   }
-  if (painting) art += `<g class="north" transform="translate(${width - 70} 26) scale(${small ? 0.6 : 1})"><path d="M0 74V4M-12 20L0 0L12 20"/><text y="104" text-anchor="middle">N</text></g>`;
-  if (!trip && map.lat && !rings.length && !walk.length) { const [x, y] = at(placed[0]); art += `<circle class="spot" cx="${x}" cy="${y}" r="9"/>`; }
+  if (painting && map.north !== false) art += `<g class="north" transform="translate(${width - 70} 26) scale(${small ? 0.6 : 1})"><path d="M0 74V4M-12 20L0 0L12 20"/><text y="104" text-anchor="middle">N</text></g>`;
+  if (!trip && map.lat && !rings.length && !fieldTrip.length) { const [x, y] = at(placed[0]); art += `<circle class="spot" cx="${x}" cy="${y}" r="9"/>`; }
 
   el.insertAdjacentHTML("beforeend", `<svg class="over" viewBox="0 0 ${width} ${height}" aria-hidden="true">${art}</svg>`);
   return ready;

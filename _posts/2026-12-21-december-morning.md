@@ -3,11 +3,11 @@ layout: field-trip
 title: An Oak Savanna
 date: 2026-12-21
 tags: [Field Trip]
-excerpt: A walk drawn from one morning of iNatting.
+excerpt: A field trip drawn from one morning of iNatting.
 button: Walk the route
 where: Parrish Oak Savanna, Wisconsin, December 20, 2026
 map:
-  walk: december-morning
+  field-trip: december-morning
   name: Parrish Oak Savanna
   lat: 43.05
   lng: -89.81
