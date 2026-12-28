@@ -76,7 +76,7 @@ function soften(path, near) {
 
 // Draw one map. A field trip gets the red pencil route and its stops, any other map is a small satellite picture.
 async function drawMap(el) {
-  const trip = !!el.closest(".trip-map"), painting = trip && el.querySelector("img");
+  const trip = !!el.closest(".trip-map"), painting = el.querySelector(":scope > img");
   const map = read(el, "map") || {}, fieldTrip = read(el, "fieldTrip") || [], stops = read(el, "stops") || [];
   if (painting) await painting.decode().catch(() => {});
   const { offsetWidth: width, offsetHeight: height } = el, small = width < 600;
@@ -150,7 +150,7 @@ async function drawMap(el) {
       });
     }
   }
-  if (painting && map.north !== false) art += `<g class="north" transform="translate(${width - 70} 26) scale(${small ? 0.6 : 1})"><path d="M0 74V4M-12 20L0 0L12 20"/><text y="104" text-anchor="middle">N</text></g>`;
+  if (trip && painting && map.north !== false) art += `<g class="north" transform="translate(${width - 70} 26) scale(${small ? 0.6 : 1})"><path d="M0 74V4M-12 20L0 0L12 20"/><text y="104" text-anchor="middle">N</text></g>`;
   if (!trip && map.lat && !rings.length && !fieldTrip.length) { const [x, y] = at(placed[0]); art += `<circle class="spot" cx="${x}" cy="${y}" r="9"/>`; }
 
   el.insertAdjacentHTML("beforeend", `<svg class="over" viewBox="0 0 ${width} ${height}" aria-hidden="true">${art}</svg>`);
@@ -180,10 +180,6 @@ if (chips.length) {
   const filter = (tag) => {
     chips.forEach((c) => c.setAttribute("aria-pressed", c.dataset.tag === tag));
     entries.forEach((e) => (e.hidden = tag !== "" && !e.dataset.tags.split(" ").includes(tag)));
-    const first = entries.find((e) => !e.hidden);
-    entries.forEach((e) => e.classList.toggle("lead", e === first && !e.classList.contains("is-note")));
-    // A card that changed size needs its map drawn again
-    entries.forEach((e) => { const m = e.querySelector(".card-map"); if (m && drawn.has(m) && !e.hidden) drawMap(m).catch(() => {}); });
   };
   chips.forEach((c) => c.addEventListener("click", () => filter(c.dataset.tag)));
   const asked = new URLSearchParams(location.search).get("tag");

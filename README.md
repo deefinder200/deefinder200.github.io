@@ -85,7 +85,7 @@ The route is one soft line through your finds, in the order that you made them. 
 
 ## A painted map (optional)
 
-Every post works without one. The painted maps on the Boreal Chickadee post and the field trips are extras.
+Every post works without one. The painted maps on the Boreal Chickadee post and the field trips are extras. The list of posts shows a painted map too, in place of the satellite map.
 
 - **Field trip:** add `painting:` (the picture) and `corners:` under `map:`. The corners are the longitude and latitude of the picture's edges, in the order west, north, east, south. The picture has to use the same projection as web maps (Web Mercator) with north at the top. The red route then lands in the right place by itself. Add `north: false` under `map:` if the picture has its own compass.
 - **Top of the front page:** add `painting: boreal-range-map.html` to a post, where the name is a file in `_includes`. It replaces the photo or satellite map while that post is the newest one. For a field trip with a painted map, use `painting: field-trip-map.html`, which shows that map and draws the route on it.

@@ -44,6 +44,13 @@ a:hover { text-decoration-color: var(--red); }
 .print::before, .prose figure::before, .prose p:has(> img:only-child)::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -17px; width: 120px; height: 34px; margin-left: -60px; background: #e9d9a0; opacity: 0.82; box-shadow: 0 1px 2px rgba(40, 50, 40, 0.25); clip-path: polygon(0 0, 2% 20%, 0 40%, 2% 60%, 0 80%, 1% 100%, 100% 100%, 98% 80%, 100% 60%, 98% 40%, 100% 20%, 99% 0); transform: rotate(-2.5deg); }
 .card-map { position: absolute; inset: 12px; display: block; }
 
+/* A painted map lies straight on the page, without the white border and the tape */
+.print:has(> .painting, > .card-map > img) { display: flex; align-items: flex-end; padding: 0; background: none; box-shadow: none; }
+.print:has(> .painting, > .card-map > img)::before, .print > .painting text, .print > .painting ~ .bird { display: none; }
+.card-map:has(> img) { position: relative; inset: 0; }
+.card-map > img { max-height: 400px; }
+.print > .painting { width: 100%; margin: 0 0 4%; }
+
 /* What site.js draws on a map */
 .tiles { position: absolute; inset: 0; overflow: hidden; background: #0b1c3d; }
 .tiles img { position: absolute; max-width: none; }
@@ -114,11 +121,10 @@ a:hover { text-decoration-color: var(--red); }
 .chips button { display: inline-flex; align-items: center; gap: 9px; min-height: 56px; padding: 8px 18px; border: 0; background: none; color: inherit; font: inherit; font-size: 21px; cursor: pointer; }
 .chips button:hover { text-decoration: underline; text-underline-offset: 4px; }
 .chips button[aria-pressed="true"] { padding-inline: 28px; background: var(--circle) center / 100% 100% no-repeat; }
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 64px 48px; padding-bottom: 72px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px 48px; padding-bottom: 72px; }
 .entry { display: flex; flex-direction: column; text-decoration: none; }
-.entry.lead { grid-column: span 2; }
-.entry .print { height: 320px; transition: transform 0.4s; }
-.entry.lead .print { height: 400px; }
+.entry .print { width: 100%; max-width: 400px; height: 320px; transition: transform 0.4s; }
+.entry .card-map > img { max-height: 320px; }
 .entry:nth-child(3n + 2) { --turn: 1.8deg; }
 .entry:nth-child(3n) { --turn: -1.1deg; }
 .entry:hover .print, .trip li .print:hover { transform: none; }
@@ -234,8 +240,8 @@ a:hover { text-decoration-color: var(--red); }
   .chips button[aria-pressed="true"] { padding-inline: 22px; }
   .grid, .app, .shot-body { grid-template-columns: 1fr; }
   .grid { row-gap: 52px; }
-  .entry.lead { grid-column: auto; }
-  .entry .print, .entry.lead .print { height: 300px; }
+  .entry .print { height: 300px; }
+  .entry .card-map > img { max-height: 300px; }
   .app { padding: 52px 0; }
   .app .print { height: 230px; margin: 0; }
   .post, .shot { padding-block: 24px 60px; }
