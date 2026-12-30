@@ -56,4 +56,4 @@ stops:
     text: "It was growing on a Bur Oak branch with yellow and gray lichens."
 ---
 
-On Christmas Eve, I spent two hours in the windy prairie near Flagstone Park and came home with some finds. The biggest was a whole sea of Rattlesnake Master. The treasure, marked with an X, was four galls each about the size of a ping-pong ball.
+On Christmas Eve, I spent a windy cold two hours in the prairie near Flagstone Park. Temperature was only 19F with wind gusts up at 29mph but I came home with some finds. The biggest was a sea of Rattlesnake Master and the treasure, marked with an X, was four galls each about the size of a ping-pong ball.
