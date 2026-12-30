@@ -6,6 +6,7 @@ layout: default
   <div class="newest-text">
     {% include tags.html post=newest %}
     <h1><a href="{{ newest.url | relative_url }}">{{ newest.title }}</a></h1>
+    <p class="tagline">{{ newest.excerpt | strip_html }}</p>
     <a class="button" href="{{ newest.url | relative_url }}">{{ newest.button | default: "Read the post" }}</a>
   </div>
   <a class="newest-art" href="{{ newest.url | relative_url }}" tabindex="-1">{% if newest.painting %}{% include {{ newest.painting }} %}{% else %}
