@@ -104,7 +104,7 @@ a:hover { text-decoration-color: var(--red); }
 .painting text { font: 500 25px var(--font); fill: #2c3033; }
 .painting .sea { font-style: italic; font-weight: 400; fill: #2f5a68; }
 .newest .bird { justify-self: end; width: 380px; margin: -10px 30px 0 0; }
-.newest .trip-map { justify-self: end; }
+.newest .trip-map { justify-self: start; }
 .newest .trip-map > div > img { max-height: 600px; }
 .newest .num, .newest .leader { display: none; }
 .newest .bird.boreal { position: relative; justify-self: start; width: 410px; margin: -52px 0 0 -10px; }
@@ -173,7 +173,7 @@ a:hover { text-decoration-color: var(--red); }
 .post > .button { margin: 40px 0 56px; }
 
 /* A field trip: the map stays on the left, and its red route grows as the right side scrolls */
-.trip { display: grid; grid-template: auto 1fr / minmax(0, 8fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 72px); padding-top: 30px; }
+.trip { display: grid; grid-template: auto 1fr / minmax(0, 8fr) minmax(0, 7fr); column-gap: clamp(36px, 5vw, 72px); padding-block: 30px 90px; }
 .trip-text { grid-column: 2; padding-top: 10px; }
 .trip-text h1 { margin-top: 18px; font-size: clamp(2.5rem, 5.4vw, 4.8rem); }
 .trip-text .prose { margin-top: 26px; }
@@ -265,7 +265,7 @@ a:hover { text-decoration-color: var(--red); }
   .trip-map > div > img { max-height: 42svh; }
   .trip-map.print { top: 20px; margin: 44px 0 0; padding: 12px; background: #fff; }
   .trip-map.print > div { height: 36svh; }
-  .trip ol { margin-top: 0; padding-bottom: 52px; }
+  .trip ol { margin-top: 0; padding-bottom: 0; }
   .trip li { padding-top: 48px; }
   .trip li h2 { font-size: 30px; }
 }
