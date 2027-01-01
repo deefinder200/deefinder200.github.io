@@ -13,7 +13,7 @@ GitHub builds the site for you. There is nothing to install.
 5. Run commands under "Serving the site locally"
 
 # Serving the site locally
-1. Run: $ bundle exec jekyll serve
+1. Run: `$ bundle exec jekyll serve`
 	a. This will usually serve at: http://127.0.0.1:4000/
 	b. Any changes to the files will be automatically updated.
 
