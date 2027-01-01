@@ -5,6 +5,7 @@ const TILES = {
   // The whole world, for non-commercial use
   eox: (z, x, y) => `https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/${z}/${y}/${x}.jpg`,
 };
+const CRAYON = new URL("../img/crayon.webp", document.currentScript.src).href;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const phone = matchMedia("(max-width: 760px)");
 const read = (el, name) => (el.dataset[name] && el.dataset[name] !== "null" ? JSON.parse(el.dataset[name]) : null);
@@ -108,7 +109,8 @@ async function drawMap(el) {
   el.querySelectorAll(".tiles, .over").forEach((old) => old.remove());
   const ready = painting ? null : layTiles(el, scale, left, top, width, height, server);
 
-  let art = "";
+  const crayon = map.line === "crayon", pen = crayon ? "crayon" : "pencil", ink = crayon ? ' style="stroke:url(#crayon)"' : "";
+  let art = crayon ? `<pattern id="crayon" width="220" height="220" patternUnits="userSpaceOnUse"><image href="${CRAYON}" width="220" height="220"/></pattern>` : "";
   // Sightings, then the outline around them
   if (dots.length) {
     const sorted = dots.map(at).sort((a, b) => a[0] - b[0]), step = Math.ceil(sorted.length / 40);
@@ -127,13 +129,15 @@ async function drawMap(el) {
     soft.line.slice(1).forEach((p, i) => so.push(so[i] + distance(p, soft.line[i])));
     const share = soft.spot.map((i) => +(so[i] / (so.at(-1) || 1)).toFixed(4)), line = soft.line.map((p) => p.join(",")).join(" ");
     el.share = {};
-    // The route is red pencil behind a mask, so that it can grow
-    const id = "route" + [...document.querySelectorAll("[data-map]")].indexOf(el), c = small ? 2.5 : 4;
-    const lines = `${painting ? "" : `<polyline class="edge" points="${line}"/>`}<polyline points="${line}"/>`;
-    const finds = `<path d="${path.map(([x, y]) => `M${x - c} ${y - c}l${2 * c} ${2 * c}m0-${2 * c}l-${2 * c} ${2 * c}`).join("")}"/>`;
+    // The route is red pencil or crayon behind a mask, so that it can grow
+    const id = "route" + [...document.querySelectorAll("[data-map]")].indexOf(el), c = (small ? 2.5 : 4) * (crayon ? 2.2 : 1);
+    // Crayon is two wobbly strokes on top of each other, and only the stops get an X
+    const wobble = (n) => soft.line.map(([x, y], i) => `${(x + Math.sin(i * 1.3 + n) * 1.2).toFixed(1)},${(y + Math.cos(i * 1.7 + n) * 1.2).toFixed(1)}`).join(" ");
+    const lines = crayon ? `<polyline points="${wobble(0)}"/><polyline class="core" points="${wobble(2)}"/>` : `${painting ? "" : `<polyline class="edge" points="${line}"/>`}<polyline points="${line}"/>`;
+    const finds = `<path d="${(crayon ? path.filter((p, i) => stops.some(([id]) => id === fieldTrip[i][0])) : path).map(([x, y]) => `M${x - c} ${y - c}l${2 * c} ${2 * c}m0-${2 * c}l-${2 * c} ${2 * c}`).join("")}"/>`;
     // A wider mask for the finds, because the soft line passes beside some of them
-    const mask = (name, marks) => `<mask id="${id + name}" maskUnits="userSpaceOnUse" width="${width}" height="${height}"><polyline class="route ${name}" pathLength="1" points="${line}"/></mask><g class="pencil${small ? " fine" : ""}" mask="url(#${id + name})">${marks}</g>`;
-    art += (trip ? `<g class="pencil faint">${lines + finds}</g>` : "") + mask("line", lines) + mask("finds", finds);
+    const mask = (name, marks) => `<mask id="${id + name}" maskUnits="userSpaceOnUse" width="${width}" height="${height}"><polyline class="route ${name}" pathLength="1" points="${line}"/></mask><g class="${pen}${small ? " fine" : ""}"${ink} mask="url(#${id + name})">${marks}</g>`;
+    art += (trip ? `<g class="${pen} faint"${ink}>${lines + finds}</g>` : "") + mask("line", lines) + mask("finds", finds);
     if (trip) {
       const r = small ? 14 : 21, middle = [0, 1].map((k) => path.reduce((sum, p) => sum + p[k], 0) / path.length);
       const chosen = stops.map(([id]) => fieldTrip.findIndex((w) => w[0] === id)).filter((i) => i >= 0).map((i) => {
